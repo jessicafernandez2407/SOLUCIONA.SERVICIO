@@ -27,17 +27,37 @@ button {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
 }
 
+
 .encabezado {
+  height: 82px;
   min-height: 82px;
   padding: 0 7%;
   display: flex;
+  flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  background: white;
+  background: #ffffff;
   border-bottom: 1px solid #e8eef2;
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  z-index: 100;
+}
+
+.encabezado .logo {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  transform: none !important;
+  width: 55px !important;
+  height: 55px !important;
+  margin: 0;
+  padding: 3px;
+  flex-shrink: 0;
+  box-shadow: none;
 }
 
 .logo {
@@ -258,6 +278,7 @@ h2 {
   box-shadow: 0 20px 45px #123c5517;
 }
 
+
 .burbuja {
   position: absolute;
   width: 57px;
@@ -267,19 +288,21 @@ h2 {
   border-radius: 18px;
   background: white;
   box-shadow: 0 10px 30px #123c5515;
+  z-index: 3;
 }
 
 .burbuja-uno {
-  top: 32px;
-  right: 23px;
-  color: #078b68; /* */
+  top: 5%;
+  right: -5%;
+  color: #078b68;
 }
 
 .burbuja-dos {
-  bottom: 32px;
-  left: 18px;
+  bottom: 5%;
+  left: -5%;
   color: #d18a25;
 }
+
 
 .ilustracion p {
   max-width: 300px;
@@ -307,9 +330,6 @@ h2 {
     padding: 0 5%;
   }
 
-  .logo {
-    font-size: 20px;
-  }
 
   .etiqueta-header {
     font-size: 11px;
@@ -484,18 +504,28 @@ h2 {
 
 .logo {
   border: none;
-  background: transparent;
-  padding: 0;
+  background: white;
+  padding: 3px;
   cursor: pointer;
   display: flex;
   align-items: center;
+  justify-content: center;
+  position: relative !important;
+  top: auto;
+  left: auto;
+  z-index: 10;
+  border-radius: 50%;
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
 }
 
 .logo-imagen {
-  width: 75px;
-  height: 75px;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
+
 
 /* CATÁLOGO DE PROFESIONALES */
 
@@ -1759,4 +1789,66 @@ h2 {
   text-align: center;
   font-size: 14px;
   font-weight: 600;
+}
+
+
+/* Evitar que el texto quede debajo del logo */
+.etiqueta-header {
+  margin-left: auto;
+  text-align: right;
+  padding-left: 110px;
+}
+
+/* Iconos centrados sobre el borde del círculo */
+.burbuja-uno {
+  top: calc(15% - 28.5px);
+  right: calc(15% - 28.5px);
+}
+
+.burbuja-dos {
+  bottom: calc(15% - 28.5px);
+  left: calc(15% - 28.5px);
+}
+
+/* Ajustes para celulares */
+@media (max-width: 760px) {
+  .etiqueta-header {
+    padding-left: 95px;
+    font-size: 11px;
+  }
+
+  .burbuja-uno {
+    top: calc(15% - 21px);
+    right: calc(15% - 21px);
+  }
+
+  .burbuja-dos {
+    bottom: calc(15% - 21px);
+    left: calc(15% - 21px);
+  }
+}
+.encabezado .logo {
+  position: relative !important;
+  width: 55px !important;
+  height: 55px !important;
+  margin: 0 !important;
+  padding: 3px !important;
+  flex-shrink: 0;
+  z-index: 21;
+}
+.encabezado .logo {
+  position: static !important;
+  transform: none !important;
+  width: 55px !important;
+  height: 55px !important;
+  margin: 0 !important;
+  padding: 3px !important;
+  flex-shrink: 0;
+  box-shadow: none !important;
+}
+
+.encabezado .logo-imagen {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }

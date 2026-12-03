@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { supabase } from "./supabaseClient";
 import {
   Wrench,
@@ -1124,17 +1125,24 @@ useEffect(() => {
 }, []);
 // AQUÍ TERMINA validarFormulario//
 return (
-    <main className="pagina">
-      <header className="encabezado">
-  <button className="logo" onClick={() => setPantalla("inicio")}>
-    <img
-      src="/Logotipo Soluciona .png"
-      alt="Logotipo Soluciona .png"
-      className="logo-imagen"
-    />
-  </button>
-  <span className="etiqueta-header">Servicios para tu hogar</span>
-</header>
+<main className="pagina">
+  <header className="encabezado">
+
+    <button
+      className="logo"
+      onClick={() => setPantalla("inicio")}
+      aria-label="Ir al inicio de SOLUCIONA"
+    >
+      <img
+        src="/Logotipo Soluciona .png"
+        alt="SOLUCIONA"
+        className="logo-imagen"
+      />
+    </button>
+
+    <span className="etiqueta-header">Servicios para tu hogar</span>
+
+  </header>
 
 <div className="estado-conexion">
   {estadoConexion}
