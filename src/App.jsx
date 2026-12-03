@@ -940,7 +940,9 @@ async function iniciarSesion(evento) {
       console.error("Error consultando el perfil:", errorCuenta);
     }
 
-    const rolNormalizado = rolUsuario.toLowerCase();
+    const rolNormalizado = String(
+     perfilCuenta?.role || data.user.user_metadata?.role || ""
+    ).trim().toLowerCase();
 
     if (["worker", "trabajador"].includes(rolNormalizado)) {
       const { data: perfilPublico, error: errorPublico } =
