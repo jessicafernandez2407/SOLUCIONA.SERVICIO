@@ -1325,15 +1325,12 @@ h2 {
   }
 }
 .logo-circulo {
-  width: 100%;
-  height: 100%;
+  width: 75%;
+  height: 75%;
   object-fit: contain;
-  display: flex;
+  display: block;
   margin: auto;
-  align-items: center;
-justify-content: center;
-overflow: hidden;
-
+  overflow: hidden;
 }
 .circulo-decorativo {
   width: 95%;
@@ -1750,3 +1747,16 @@ overflow: hidden;
   }
 }
 
+/* Estado de conexión con Supabase */
+.estado-conexion {
+  width: 90%;
+  max-width: 850px;
+  margin: 15px auto;
+  padding: 12px;
+  border-radius: 10px;
+  background: #E1F3F2;
+  color: #FC8002;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+}

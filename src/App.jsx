@@ -22,6 +22,37 @@ const [solicitudIdActual, setSolicitudIdActual] = useState(null);
 const [misSolicitudes, setMisSolicitudes] = useState([]);
 const [cargandoMisSolicitudes, setCargandoMisSolicitudes] = useState(false);
 const [mensajeMisSolicitudes, setMensajeMisSolicitudes] = useState("");
+const [estadoConexion, setEstadoConexion] = useState("Comprobando conexión...");
+
+
+useEffect(() => {
+  async function comprobarConexion() {
+    const { error } = await supabase
+      .from("profiles")
+      .select("*")
+      .limit(1);
+
+    if (error) {
+      console.log("Diagnóstico de Supabase:", error);
+
+      if (error.code === "42501") {
+        setEstadoConexion(
+          "API de Supabase conectada. La tabla profiles está protegida por permisos."
+        );
+      } else {
+        setEstadoConexion(
+          "La API respondió, pero debemos revisar la configuración."
+        );
+      }
+    } else {
+      setEstadoConexion("Conexión con Supabase exitosa.");
+    }
+  }
+
+  comprobarConexion();
+}, []);
+
+
 
   // Recuperación de contraseña
 const [correoRecuperacion, setCorreoRecuperacion] = useState("");
@@ -755,6 +786,7 @@ async function eliminarServicio(servicio) {
   }
 }
 
+
 async function validarFormulario(evento) {
   evento.preventDefault();
 
@@ -765,13 +797,11 @@ async function validarFormulario(evento) {
   }
 
   if (!datos.correo.trim()) {
-  nuevosErrores.correo = "Escribe tu correo electrónico.";
-  } else if (
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.correo.trim())
-  ) {
-    nuevosErrores.correo = "Escribe un correo electrónico válido.";
+    nuevosErrores.correo = "Escribe tu correo electrónico.";
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.correo)) {
+    nuevosErrores.correo = "Ingresa un correo electrónico válido.";
   }
-  
+
   if (!datos.telefono.trim()) {
     nuevosErrores.telefono = "Escribe tu número de celular.";
   }
@@ -805,63 +835,59 @@ async function validarFormulario(evento) {
     return;
   }
 
-  setMensaje("Registrando tu cuenta...");
+  setMensaje("Creando tu cuenta...");
 
   try {
-  
-  const { data, error } = await supabase.auth.signUp({
-    email: datos.correo.trim(),
-    password: datos.password,
-    options: {
-      data: {
-        full_name: datos.nombre.trim(),
-        phone: datos.telefono.trim(),
-        role: tipoUsuario === "cliente" ? "client" : "worker",
-        locality: datos.localidad.trim() || null
+    const { data, error } = await supabase.auth.signUp({
+      email: datos.correo.trim(),
+      password: datos.password,
+      options: {
+        emailRedirectTo: window.location.origin,
+        data: {
+          nombre: datos.nombre.trim(),
+          telefono: datos.telefono.trim(),
+          tipo_usuario: tipoUsuario,
+          localidad:
+            tipoUsuario === "cliente" ? datos.localidad.trim() : null,
+          servicios:
+            tipoUsuario === "trabajador" ? datos.servicios.trim() : null,
+          experiencia:
+            tipoUsuario === "trabajador" ? datos.experiencia.trim() : null
+        }
       }
+    });
+
+    if (error) {
+      console.error("Error de registro:", error);
+      setMensaje("No fue posible crear la cuenta: " + error.message);
+      return;
     }
-  }); 
 
-  console.log("DATA:", data);
-  console.log("ERROR:", error);
+    if (data.user && !data.session) {
+      setMensaje(
+        "Tu cuenta fue creada. Revisa tu correo electrónico y confirma tu dirección para activar tu cuenta."
+      );
+      setPantalla("confirmarCorreo");
+      return;
+    }
 
-  if (error) {
-    console.error("ERROR SUPABASE:", error);
-    alert(error.message);
-    setMensaje("No fue posible crear la cuenta: " + error.message);
-    return;
-  }
+    if (data.user && data.session) {
+      setMensaje("¡Registro exitoso! Bienvenido a SOLUCIONA.");
+      setPantalla("catalogo");
+      return;
+    }
 
-  if (data.user && data.user.identities?.length === 0) {
-  setMensaje(
-    "Este correo ya está registrado. Intenta iniciar sesión."
-  );
-  return;
-}
-
-if (data.user && !data.session) {
-  setMensaje(
-    "Tu cuenta fue creada. Revisa tu correo electrónico y confirma tu dirección para activar tu cuenta."
-  );
-
-  setPantalla("confirmarCorreo");
-  return;
-}
-
-if (data.user && data.session) {
-  setMensaje("¡Registro exitoso! Bienvenido a SOLUCIONA.");
-  setPantalla("catalogo");
-  return;
-}
+    setMensaje("No fue posible completar el registro. Inténtalo nuevamente.");
 
   } catch (error) {
-  console.error("ERROR COMPLETO:", error);
-  alert(JSON.stringify(error));
-  setMensaje(
-    "Ocurrió un error al registrar tu cuenta. Inténtalo nuevamente."
-  );
+    console.error("ERROR COMPLETO:", error);
+    setMensaje(
+      "Ocurrió un error al registrar tu cuenta: " +
+      (error.message || "Inténtalo nuevamente.")
+    );
+  }
 }
-} 
+
 
 async function iniciarSesion(evento) {
   evento.preventDefault();
@@ -912,11 +938,6 @@ async function iniciarSesion(evento) {
     if (errorCuenta) {
       console.error("Error consultando el perfil:", errorCuenta);
     }
-
-    const rolUsuario =
-      perfilCuenta?.role ||
-      data.user.user_metadata?.role ||
-      "";
 
     const rolNormalizado = rolUsuario.toLowerCase();
 
@@ -991,7 +1012,7 @@ async function enviarCorreoRecuperacion(evento) {
     const { error } = await supabase.auth.resetPasswordForEmail(
       correoRecuperacion.trim(),
       {
-        redirectTo: window.location.origin
+        redirectTo: "http://localhost:5175"
       }
     );
 
@@ -1011,12 +1032,14 @@ async function enviarCorreoRecuperacion(evento) {
 }
 
 // ACTUALIZAR CONTRASEÑA
+
+
 async function actualizarPassword(evento) {
   evento.preventDefault();
 
-  if (nuevaPassword.length < 6) {
+  if (nuevaPassword.length < 8) {
     setMensajeRecuperacion(
-      "La contraseña debe tener al menos 6 caracteres."
+      "La contraseña debe tener al menos 8 caracteres."
     );
     return;
   }
@@ -1027,22 +1050,25 @@ async function actualizarPassword(evento) {
   }
 
   setCargandoRecuperacion(true);
+  setMensajeRecuperacion("");
 
   try {
-    const { error } = await supabase.auth.updateUser({
+    const { data, error } = await supabase.auth.updateUser({
       password: nuevaPassword
     });
 
     if (error) throw error;
 
-    setMensajeRecuperacion(
-      "¡Tu contraseña fue actualizada correctamente!"
-    );
+    if (!data.user) {
+      throw new Error("No se pudo confirmar la actualización.");
+    }
 
     setNuevaPassword("");
     setConfirmarPassword("");
-
-    await supabase.auth.signOut();
+    setMensaje(
+      "¡Contraseña actualizada correctamente! Ya puedes ingresar con tu nueva contraseña."
+    );
+    setMensajeRecuperacion("");
     setPantalla("login");
 
   } catch (error) {
@@ -1053,6 +1079,8 @@ async function actualizarPassword(evento) {
     setCargandoRecuperacion(false);
   }
 }
+
+
 
 useEffect(() => {
   if (
@@ -1098,15 +1126,19 @@ useEffect(() => {
 return (
     <main className="pagina">
       <header className="encabezado">
-        <button className="logo" onClick={() => setPantalla("inicio")}>
-       <img
-         src="/logo-soluciona.png"
-          alt="Logo SOLUCIONA"
-          className="logo-imagen"
-        />
-      </button>
-        <span className="etiqueta-header">Servicios para tu hogar</span>
-      </header>
+  <button className="logo" onClick={() => setPantalla("inicio")}>
+    <img
+      src="/Logotipo Soluciona .png"
+      alt="Logotipo Soluciona .png"
+      className="logo-imagen"
+    />
+  </button>
+  <span className="etiqueta-header">Servicios para tu hogar</span>
+</header>
+
+<div className="estado-conexion">
+  {estadoConexion}
+</div>
 
       {pantalla === "inicio" && (
         <section className="principal">
@@ -1178,8 +1210,8 @@ Encuentra profesionales para tu hogar o da a conocer los servicios que ofreces. 
     <div className="circulo">
     <div className="circulo-decorativo">
     <img
-      src="/public/logo-soluciona-png.png" 
-      alt="Logo SOLUCIONA"
+     src="/Logotipo Soluciona .png"
+      alt="Logotipo Soluciona .png"
       className="logo-circulo"
       />
     </div>
@@ -1402,6 +1434,12 @@ Encuentra profesionales para tu hogar o da a conocer los servicios que ofreces. 
           </div>
         )}
       </form>
+
+
+    </div>
+  </section>
+)}
+
 {pantalla === "nuevaPassword" && (
   <section className="seccion-formulario">
     <div className="formulario-contenedor">
@@ -1427,7 +1465,7 @@ Encuentra profesionales para tu hogar o da a conocer los servicios que ofreces. 
           onChange={(evento) =>
             setNuevaPassword(evento.target.value)
           }
-          placeholder="Mínimo 6 caracteres"
+          placeholder="Mínimo 8 caracteres"
           required
         />
 
@@ -1461,11 +1499,8 @@ Encuentra profesionales para tu hogar o da a conocer los servicios que ofreces. 
       </form>
     </div>
   </section>
-)}
+)} 
 
-    </div>
-  </section>
-)}
 {pantalla === "registro" && (
   <section className="seccion-formulario">
     <button className="volver" onClick={() => setPantalla("inicio")}>
