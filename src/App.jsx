@@ -1012,7 +1012,7 @@ async function enviarCorreoRecuperacion(evento) {
     const { error } = await supabase.auth.resetPasswordForEmail(
       correoRecuperacion.trim(),
       {
-        redirectTo: "http://localhost:5175"
+        redirectTo: window.location.origin
       }
     );
 
